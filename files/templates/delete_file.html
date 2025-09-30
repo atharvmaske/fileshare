@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Delete File</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen">
+  <div class="bg-white rounded-xl shadow-xl p-8 w-full max-w-md text-center">
+    <h2 class="text-2xl font-bold mb-6 text-gray-800">🗑 Delete File</h2>
+    <p class="mb-6">Are you sure you want to delete <strong>{{ file.filename }}</strong>?</p>
+    <form method="post" class="flex justify-center gap-4">
+      {% csrf_token %}
+      <button type="submit" class="px-6 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition">
+        Yes, Delete
+      </button>
+      <a href="{% url 'file_list' %}" class="px-6 py-2 bg-gray-400 text-white rounded-lg hover:bg-gray-500 transition">
+        Cancel
+      </a>
+    </form>
+  </div>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Files</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 text-gray-900">
+  <div class="max-w-6xl mx-auto p-6">
+    <div class="flex justify-between items-center mb-6">
+      <h1 class="text-3xl font-bold">📂 File Sharing</h1>
+      <div class="flex space-x-4">
+        <a href="{% url 'password_change' %}" 
+           class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
+           Change Password
+        </a>
+        <form action="{% url 'logout' %}" method="post" class="inline">
+          {% csrf_token %}
+          <button type="submit" 
+                  class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition">
+            Logout
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <div class="flex justify-center mb-8">
+      <input 
+        id="searchInput"
+        type="text" 
+        placeholder="Search files..." 
+        class="w-1/2 px-4 py-2 rounded-lg border focus:outline-none focus:ring-2 focus:ring-blue-400"
+      >
+    </div>
+
+    <div id="filesContainer" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+      {% for file in files %}
+      <div class="file-card bg-white shadow-lg rounded-xl p-4 flex flex-col items-center hover:shadow-2xl transition">
+        {% if file.is_image %}
+          <img src="{{ file.file.url }}" alt="{{ file.filename }}" class="h-32 w-32 object-cover rounded-lg mb-4">
+        {% else %}
+          <div class="h-32 w-32 flex items-center justify-center bg-gray-200 rounded-lg mb-4">
+            <span class="text-4xl">📄</span>
+          </div>
+        {% endif %}
+        <p class="filename font-semibold truncate w-full text-center">{{ file.filename }}</p>
+        <p class="text-sm text-gray-500">{{ file.uploaded_at|date:"M d, Y" }}</p>
+        <div class="flex space-x-2 mt-3">
+          <a href="{{ file.file.url }}" download 
+             class="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition">
+             ⬇ Download
+          </a>
+          <form action="{% url 'delete_file' file.id %}" method="post">
+            {% csrf_token %}
+            <button type="submit" 
+                    class="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition">
+              🗑 Delete
+            </button>
+          </form>
+        </div>
+      </div>
+      {% empty %}
+        <p class="col-span-4 text-center text-gray-500">No files found.</p>
+      {% endfor %}
+    </div>
+
+    <div class="text-center mt-8">
+      <a href="{% url 'upload_file' %}" 
+         class="px-6 py-3 bg-purple-600 text-white rounded-lg shadow hover:bg-purple-700 transition">
+         ⬆ Upload File
+      </a>
+    </div>
+  </div>
+
+<script>
+  const searchInput = document.getElementById('searchInput');
+  const fileCards = document.querySelectorAll('.file-card');
+
+  searchInput.addEventListener('input', () => {
+    const query = searchInput.value.toLowerCase();
+    fileCards.forEach(card => {
+      const filename = card.querySelector('.filename').textContent.toLowerCase();
+      card.style.display = filename.includes(query) ? 'flex' : 'none';
+    });
+  });
+
+  searchInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      searchInput.value = '';
+      fileCards.forEach(card => card.style.display = 'flex');
+    }
+  });
+</script>
+</body>
+</html>
